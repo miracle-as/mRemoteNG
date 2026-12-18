@@ -236,6 +236,12 @@ namespace mRemoteNG.UI.Forms
 
             Runtime.ConnectionsService.ConnectionsLoaded += ConnectionsServiceOnConnectionsLoaded;
             Runtime.ConnectionsService.ConnectionsSaved += ConnectionsServiceOnConnectionsSaved;
+
+            // Keep the panel header ("General") hidden while the document area holds a single
+            // connection panel, unless "Always show panel tabs" is on.
+            pnlDock.ContentAdded += (_, _) => ShowHidePanelTabs();
+            pnlDock.ContentRemoved += (_, _) => ShowHidePanelTabs();
+            ShowHidePanelTabs();
             
             // Close splash screen before loading connections to ensure password dialog appears on top
             FrmSplashScreenNew splash = FrmSplashScreenNew.GetInstance();
@@ -745,17 +751,21 @@ namespace mRemoteNG.UI.Forms
             }
             else
             {
-                int nonConnectionPanelCount = 0;
+                // Hide the panel header only when the document area holds a single connection panel:
+                // with more panels, or with a tool panel docked there, the header is needed to switch
+                // between them and to reach their close / pin buttons.
+                int documentCount = 0;
+                bool onlyConnectionPanels = true;
                 foreach (IDockContent dockContent in pnlDock.Documents)
                 {
                     DockContent document = (DockContent)dockContent;
-                    if ((closingDocument == null || document != closingDocument) && document is not ConnectionWindow)
-                    {
-                        nonConnectionPanelCount++;
-                    }
+                    if (closingDocument != null && document == closingDocument) continue;
+                    documentCount++;
+                    if (document is not ConnectionWindow)
+                        onlyConnectionPanels = false;
                 }
 
-                newDocumentStyle = nonConnectionPanelCount == 0
+                newDocumentStyle = documentCount <= 1 && onlyConnectionPanels
                     ? DocumentStyle.DockingSdi
                     : DocumentStyle.DockingWindow;
             }
