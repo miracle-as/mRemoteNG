@@ -1,0 +1,44 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    MSI installer for mRemoteNG 1.78+ (.NET 10). Packages the Release build output.
+
+    Build the application first, then the installer:
+      msbuild mRemoteNG\mRemoteNG.csproj -restore -p:Configuration=Release -p:Platform=x64
+      dotnet build mRemoteNGInstaller\Msi\mRemoteNG.Msi.wixproj -c Release
+    The MSI is written to mRemoteNGInstaller\Msi\bin\x64\Release\mRemoteNG-Installer-<version>.msi
+  -->
+  <PropertyGroup>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>mRemoteNG-Installer</OutputName>
+    <!-- WiX packages are not part of the repository's central package versions -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <AppDir Condition="'$(AppDir)' == ''">$(MSBuildThisFileDirectory)..\..\mRemoteNG\bin\x64\Release\</AppDir>
+    <ResourceDir>$(MSBuildThisFileDirectory)..\Installer\Resources\</ResourceDir>
+    <!-- ICE38/43/57 misreport the all-users Start menu and desktop shortcuts of a per-machine install as per-user data -->
+    <SuppressIces>ICE38;ICE43;ICE57</SuppressIces>
+    <DefineConstants>AppDir=$(AppDir);ResourceDir=$(ResourceDir)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <Target Name="CheckApplicationBuilt" BeforeTargets="Build">
+    <Error Condition="!Exists('$(AppDir)mRemoteNG.exe')"
+           Text="mRemoteNG.exe not found in $(AppDir). Build mRemoteNG (Release, x64) first." />
+  </Target>
+
+  <!-- Name the MSI like the GitHub releases: mRemoteNG-Installer-<version>.msi -->
+  <Target Name="AddVersionToMsiName" AfterTargets="Build">
+    <GetAssemblyIdentity AssemblyFiles="$(AppDir)mRemoteNG.dll">
+      <Output TaskParameter="Assemblies" ItemName="_MainAssembly" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <_AppVersion>%(_MainAssembly.Version)</_AppVersion>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)$(OutputName)-$(_AppVersion).msi" />
+    <Message Importance="high" Text="MSI: $(TargetDir)$(OutputName)-$(_AppVersion).msi" />
+  </Target>
+</Project>

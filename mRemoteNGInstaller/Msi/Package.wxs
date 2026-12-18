@@ -1,0 +1,72 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!--
+    The UpgradeCode is new: this installer installs mRemoteNG 1.78+ to "Program Files\mRemoteNG"
+    next to an existing 1.76 installation (which lives in "Program Files (x86)\mRemoteNG") instead
+    of removing it. Later versions built from this project upgrade each other.
+  -->
+  <Package Name="mRemoteNG"
+           Manufacturer="mRemoteNG"
+           Version="!(bind.FileVersion.MainDll)"
+           UpgradeCode="1555f18c-ebd6-4a93-ab6f-a18081444605"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.ResourceDir)AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://mremoteng.org" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="mRemoteNG" />
+    </StandardDirectory>
+
+    <Feature Id="Application" Title="mRemoteNG" Description="The mRemoteNG application." AllowAbsent="no">
+      <ComponentGroupRef Id="ApplicationFiles" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.ResourceDir)License.rtf" />
+
+    <!-- Offer to start mRemoteNG when setup finishes -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start mRemoteNG" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#MainExe]" />
+    <CustomAction Id="LaunchApplication" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_X64" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="MainExe" Source="$(var.AppDir)mRemoteNG.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="mRemoteNG"
+                    Description="Multi-Remote Next Generation Connection Manager"
+                    WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" Advertise="no" />
+          <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="mRemoteNG"
+                    Description="Multi-Remote Next Generation Connection Manager"
+                    WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" Advertise="no" />
+        </File>
+      </Component>
+      <Component>
+        <File Id="MainDll" Source="$(var.AppDir)mRemoteNG.dll" KeyPath="yes" />
+      </Component>
+      <!-- Everything else in the build output, sub folders included, without debug symbols -->
+      <Files Include="$(var.AppDir)**">
+        <Exclude Files="$(var.AppDir)mRemoteNG.exe" />
+        <Exclude Files="$(var.AppDir)mRemoteNG.dll" />
+        <Exclude Files="$(var.AppDir)**\*.pdb" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+  </Fragment>
+</Wix>
