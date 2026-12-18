@@ -1889,6 +1889,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Signed in to 1Password and loaded {0} credential(s).
+        /// </summary>
+        internal static string ECPOnePasswordPreloaded {
+            get {
+                return ResourceManager.GetString("ECPOnePasswordPreloaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 1Password command line.
         /// </summary>
         internal static string ECPOnePasswordCommandLine {

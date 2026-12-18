@@ -333,6 +333,7 @@ namespace mRemoteNG.UI.Forms
         private void ConnectionsServiceOnConnectionsLoaded(object? sender, ConnectionsLoadedEventArgs connectionsLoadedEventArgs)
         {
             UpdateWindowTitle();
+            OnePasswordStartupSignIn.Start(connectionsLoadedEventArgs.NewConnectionTreeModel, this);
         }
 
         private void ConnectionsServiceOnConnectionsSaved(object sender, ConnectionsSavedEventArgs connectionsSavedEventArgs)

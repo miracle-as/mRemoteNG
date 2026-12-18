@@ -62,6 +62,26 @@ Where:
 - ``item-name`` is the name or id of the item containing the credentials
 - ``account-name`` (optional) specifies which 1Password account to use if you have multiple accounts
 
+Vault and item names keep their case and may contain spaces. A 1Password "secret reference" copied from the app
+(``op://vault-name/item-name/password``) also works: the field part is ignored, because the whole item is read.
+
+For RD Gateways, set the gateway's external credential provider to 1Password and put the reference in the gateway's ``UserViaAPI`` field.
+
+Signing in once
+~~~~~~~~~~~~~~~
+
+When the connection file is loaded (normally at startup), mRemoteNG checks whether any connection or RD Gateway uses 1Password.
+If so, it signs in to 1Password once, so the 1Password app shows a single unlock / Windows Hello prompt, and reads every
+referenced item into memory. Opening a connection afterwards uses these credentials without asking again.
+The credentials are kept in memory only, never written to disk, and are read again the next time mRemoteNG starts.
+Items added after startup are read from 1Password the first time they are used.
+
+External tools
+~~~~~~~~~~~~~~
+
+For a connection whose external credential provider is 1Password, the external tool variables ``%USERNAME%``,
+``%PASSWORD%`` and ``%DOMAIN%`` are filled in from the 1Password item.
+
 Field Mapping
 ~~~~~~~~~~~~~
 
@@ -77,11 +97,15 @@ At least a password or SSH private key must be present in the item.
 Prerequisites
 ~~~~~~~~~~~~~
 
-The 1Password CLI (``op.exe``) must be installed and available in your system PATH. You can download it from https://1password.com/downloads/command-line/
+The 1Password CLI (``op.exe``) must be installed, for example with ``winget install AgileBits.1Password.CLI``, or downloaded from https://1password.com/downloads/command-line/.
+mRemoteNG looks for it on PATH, in the winget links folder and in ``%ProgramFiles%\1Password CLI``.
 
-The CLI requires the GUI application to run, because the GUI provides the authentication prompt. You can verify authentication by running:
+The 1Password app must be running with **Settings > Developer > Integrate with 1Password CLI** turned on, because the app shows the sign-in prompt.
+mRemoteNG cannot ask for your 1Password account password itself. You can check the setup in a terminal by running:
 
-    ``op signin``
+    ``op signin`` followed by ``op item get "item-name" --vault "vault-name"``
+
+Alternatively, a 1Password service account token in the ``OP_SERVICE_ACCOUNT_TOKEN`` environment variable is used without any prompt.
 
 Configuration Notes
 ~~~~~~~~~~~~~~~~~~~

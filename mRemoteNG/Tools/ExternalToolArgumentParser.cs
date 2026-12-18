@@ -14,6 +14,31 @@ namespace mRemoteNG.Tools
     public class ExternalToolArgumentParser(ConnectionInfo connectionInfo)
     {
         private readonly ConnectionInfo _connectionInfo = connectionInfo;
+        private ExternalConnectors.OP.OnePasswordCredential? _onePasswordCredential;
+        private bool _onePasswordResolved;
+
+        /// <summary>
+        /// For connections whose credentials live in 1Password, %USERNAME%, %PASSWORD% and %DOMAIN%
+        /// come from the 1Password item (cached after the startup sign-in) instead of the empty connection fields.
+        /// </summary>
+        private ExternalConnectors.OP.OnePasswordCredential? GetOnePasswordCredential()
+        {
+            if (_onePasswordResolved) return _onePasswordCredential;
+            _onePasswordResolved = true;
+            if (_connectionInfo.ExternalCredentialProvider != ExternalCredentialProvider.OnePassword ||
+                string.IsNullOrWhiteSpace(_connectionInfo.UserViaAPI))
+                return null;
+            try
+            {
+                _onePasswordCredential = ExternalConnectors.OP.OnePasswordCli.GetCredential(_connectionInfo.UserViaAPI);
+            }
+            catch (ExternalConnectors.OP.OnePasswordCliException ex)
+            {
+                Runtime.MessageCollector.AddMessage(Messages.MessageClass.InformationMsg, Resources.Language.Language.ECPOnePasswordCommandLine + ": " + ex.Arguments);
+                Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg, Resources.Language.Language.ECPOnePasswordReadFailed + Environment.NewLine + ex.Message);
+            }
+            return _onePasswordCredential;
+        }
 
         public string ParseArguments(string input)
         {
@@ -174,7 +199,7 @@ namespace mRemoteNG.Tools
                     replacement = Convert.ToString(_connectionInfo.Port);
                     break;
                 case "username":
-                    replacement = _connectionInfo.Username;
+                    replacement = GetOnePasswordCredential()?.Username ?? _connectionInfo.Username;
                     if (string.IsNullOrEmpty(replacement))
                         if (Properties.OptionsCredentialsPage.Default.EmptyCredentials == "windows")
                             replacement = Environment.UserName;
@@ -183,12 +208,14 @@ namespace mRemoteNG.Tools
                     break;
                 case "password":
                     //replacement = _connectionInfo.Password.ConvertToUnsecureString();
-                    replacement = _connectionInfo.Password;
+                    replacement = GetOnePasswordCredential()?.Password ?? _connectionInfo.Password;
                     if (string.IsNullOrEmpty(replacement) && Properties.OptionsCredentialsPage.Default.EmptyCredentials == "custom")
                         replacement = new LegacyRijndaelCryptographyProvider().Decrypt(Convert.ToString(Properties.OptionsCredentialsPage.Default.DefaultPassword), Runtime.EncryptionKey);
                     break;
                 case "domain":
-                    replacement = _connectionInfo.Domain;
+                    replacement = GetOnePasswordCredential() is { } opCredential && !string.IsNullOrEmpty(opCredential.Domain)
+                        ? opCredential.Domain
+                        : _connectionInfo.Domain;
                     if (string.IsNullOrEmpty(replacement))
                         if (Properties.OptionsCredentialsPage.Default.EmptyCredentials == "windows")
                             replacement = Environment.UserDomainName;

@@ -2344,6 +2344,9 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   <data name="ECPOnePasswordReadFailed" xml:space="preserve">
     <value>1Password read failed</value>
   </data>
+  <data name="ECPOnePasswordPreloaded" xml:space="preserve">
+    <value>Signed in to 1Password and loaded {0} credential(s)</value>
+  </data>
   <data name="ECPOnePasswordCommandLine" xml:space="preserve">
     <value>1Password command line</value>
   </data>
