@@ -65,16 +65,4 @@ namespace mRemoteNG.UI.Tabs
         }
     }
 
-    public class CustomFloatWindowFactory : DockPanelExtender.IFloatWindowFactory
-    {
-        public FloatWindow CreateFloatWindow(DockPanel dockPanel, DockPane pane, Rectangle bounds)
-        {
-            return new FloatWindowNG(dockPanel, pane, bounds);
-        }
-
-        public FloatWindow CreateFloatWindow(DockPanel dockPanel, DockPane pane)
-        {
-            return new FloatWindowNG(dockPanel, pane);
-        }
-    }
 }

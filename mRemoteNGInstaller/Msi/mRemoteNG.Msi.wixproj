@@ -14,7 +14,7 @@
     <!-- WiX packages are not part of the repository's central package versions -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <AppDir Condition="'$(AppDir)' == ''">$(MSBuildThisFileDirectory)..\..\mRemoteNG\bin\x64\Release\</AppDir>
-    <ResourceDir>$(MSBuildThisFileDirectory)..\Installer\Resources\</ResourceDir>
+    <ResourceDir>$(MSBuildThisFileDirectory)Resources\</ResourceDir>
     <!-- ICE38/43/57 misreport the all-users Start menu and desktop shortcuts of a per-machine install as per-user data -->
     <SuppressIces>ICE38;ICE43;ICE57</SuppressIces>
     <DefineConstants>AppDir=$(AppDir);ResourceDir=$(ResourceDir)</DefineConstants>

@@ -195,7 +195,6 @@ Mirror the main project structure in `mRemoteNGTests/`:
 ### Code Documentation
 - Use XML documentation comments for public APIs
 - Document complex algorithms and business logic
-- Keep implementation notes in `IMPLEMENTATION_NOTES.md` for significant features
 
 ## Common Tasks
 
