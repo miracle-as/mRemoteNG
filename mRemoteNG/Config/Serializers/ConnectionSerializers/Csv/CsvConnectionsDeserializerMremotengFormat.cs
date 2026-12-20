@@ -717,6 +717,21 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.Inheritance.RenderingEngine = value;
             }
 
+            if (headers.Contains("InheritExternalAddressProvider"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritExternalAddressProvider")], out bool value))
+                    connectionRecord.Inheritance.ExternalAddressProvider = value;
+            }
+            if (headers.Contains("InheritRDPStartProgram"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritRDPStartProgram")], out bool value))
+                    connectionRecord.Inheritance.RDPStartProgram = value;
+            }
+            if (headers.Contains("InheritRDPStartProgramWorkDir"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritRDPStartProgramWorkDir")], out bool value))
+                    connectionRecord.Inheritance.RDPStartProgramWorkDir = value;
+            }
             if (headers.Contains("InheritExternalCredentialProvider"))
             {
                 if (bool.TryParse(connectionCsv[headers.IndexOf("InheritExternalCredentialProvider")], out bool value))

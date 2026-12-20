@@ -46,20 +46,28 @@ namespace mRemoteNGTests.Connection
             RootNodeInfo root = new(RootNodeType.Connection);
             ContainerInfo folder = new();
             root.AddChild(folder);
-            folder.AddChild(new ConnectionInfo { ExternalCredentialProvider = ExternalCredentialProvider.OnePassword, UserViaAPI = "op://Work/A" });
-            folder.AddChild(new ConnectionInfo { ExternalCredentialProvider = ExternalCredentialProvider.OnePassword, UserViaAPI = "op://Work/A" });
-            folder.AddChild(new ConnectionInfo
+            folder.AddChild(Connection(c => { c.ExternalCredentialProvider = ExternalCredentialProvider.OnePassword; c.UserViaAPI = "op://Work/A"; }));
+            folder.AddChild(Connection(c => { c.ExternalCredentialProvider = ExternalCredentialProvider.OnePassword; c.UserViaAPI = "op://Work/A"; }));
+            folder.AddChild(Connection(c =>
             {
-                RDGatewayExternalCredentialProvider = ExternalCredentialProvider.OnePassword,
-                RDGatewayUserViaAPI = "op://Work/Gateway"
-            });
-            folder.AddChild(new ConnectionInfo { ExternalCredentialProvider = ExternalCredentialProvider.None, UserViaAPI = "op://Work/Ignored" });
+                c.RDGatewayExternalCredentialProvider = ExternalCredentialProvider.OnePassword;
+                c.RDGatewayUserViaAPI = "op://Work/Gateway";
+            }));
+            folder.AddChild(Connection(c => { c.ExternalCredentialProvider = ExternalCredentialProvider.None; c.UserViaAPI = "op://Work/Ignored"; }));
             ConnectionTreeModel model = new();
             model.AddRootNode(root);
 
             var references = OnePasswordStartupSignIn.CollectReferences(model);
 
             Assert.That(references.OrderBy(r => r), Is.EqualTo(new[] { "op://Work/A", "op://Work/Gateway" }));
+        }
+
+        private static ConnectionInfo Connection(System.Action<ConnectionInfo> configure)
+        {
+            ConnectionInfo connection = new();
+            connection.Inheritance.TurnOffInheritanceCompletely();
+            configure(connection);
+            return connection;
         }
     }
 }

@@ -39,7 +39,11 @@ namespace mRemoteNGTests.Security
             XmlDocument doc = SecureXmlHelper.CreateSecureXmlDocument();
             
             Assert.That(doc, Is.Not.Null);
-            Assert.That(doc.XmlResolver, Is.Null);
+            // XmlDocument.XmlResolver has no getter: check that an external DTD is not fetched instead.
+            const string xmlWithExternalDtd = @"<?xml version='1.0'?>
+<!DOCTYPE root SYSTEM ""file:///C:/this/path/does/not/exist.dtd"">
+<root />";
+            Assert.DoesNotThrow(() => doc.LoadXml(xmlWithExternalDtd));
         }
 
         [Test]

@@ -76,7 +76,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                           "InheritVNCProxyPort;InheritVNCProxyUsername;InheritVNCProxyPassword;InheritVNCColors;InheritVNCSmartSizeMode;InheritVNCViewOnly;" +
                           "InheritRDGatewayUsageMethod;InheritRDGatewayHostname;InheritRDGatewayUseConnectionCredentials;InheritRDGatewayUsername;" +
                           "InheritRDGatewayPassword;InheritRDGatewayDomain;InheritRDGatewayExternalCredentialProvider;InheritRDGatewayUserViaAPI;InheritRDPAlertIdleTimeout;InheritRDPMinutesToIdleTimeout;InheritSoundQuality;InheritUserViaAPI;" +
-                          "InheritRedirectAudioCapture;InheritRdpVersion;InheritExternalCredentialProvider");
+                          "InheritRedirectAudioCapture;InheritRdpVersion;InheritExternalCredentialProvider;" +
+                          "InheritExternalAddressProvider;InheritRDPStartProgram;InheritRDPStartProgramWorkDir");
         }
 
         private void SerializeNodesRecursive(ConnectionInfo node, StringBuilder sb)
@@ -271,10 +272,14 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.Inheritance.RDPAlertIdleTimeout))
               .Append(FormatForCsv(con.Inheritance.RDPMinutesToIdleTimeout))
               .Append(FormatForCsv(con.Inheritance.SoundQuality))
+              // same order as the header: UserViaAPI, RedirectAudioCapture, RdpVersion, ExternalCredentialProvider
+              .Append(FormatForCsv(con.Inheritance.UserViaAPI))
               .Append(FormatForCsv(con.Inheritance.RedirectAudioCapture))
               .Append(FormatForCsv(con.Inheritance.RdpVersion))
-              .Append(FormatForCsv(con.Inheritance.UserViaAPI))
-              .Append(FormatForCsv(con.Inheritance.ExternalCredentialProvider));
+              .Append(FormatForCsv(con.Inheritance.ExternalCredentialProvider))
+              .Append(FormatForCsv(con.Inheritance.ExternalAddressProvider))
+              .Append(FormatForCsv(con.Inheritance.RDPStartProgram))
+              .Append(FormatForCsv(con.Inheritance.RDPStartProgramWorkDir));
         }
 
         private string FormatForCsv(object value)
