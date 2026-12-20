@@ -15,10 +15,12 @@ namespace mRemoteNG.Config.DataProviders
         {
             try
             {
+                // Reject path traversal before anything else, whether or not the file exists
+                if (!string.IsNullOrEmpty(fileName))
+                    PathValidator.ValidatePathOrThrow(fileName, nameof(fileName));
+
                 if (WeDontNeedToBackup(fileName))
                     return;
-
-                PathValidator.ValidatePathOrThrow(fileName, nameof(fileName));
 
                 string backupFileName =
                     string.Format(Properties.OptionsBackupPage.Default.BackupFileNameFormat, fileName, DateTime.Now);

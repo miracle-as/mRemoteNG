@@ -278,6 +278,9 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid {
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUsername));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayExternalCredentialProvider));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUserViaAPI));
+            } else if (SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.No) {
+                // Separate gateway username and password: the access token does not apply
+                strHide.Add(nameof(AbstractConnectionRecord.RDGatewayAccessToken));
             }
 
             if (SelectedConnectionInfo.RDGatewayExternalCredentialProvider == ExternalCredentialProvider.None) {

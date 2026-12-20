@@ -284,6 +284,18 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.RDPAuthenticationLevel = value;
             }
 
+            if (headers.Contains("Color"))
+                connectionRecord.Color = connectionCsv[headers.IndexOf("Color")];
+
+            if (headers.Contains("TabColor"))
+                connectionRecord.TabColor = connectionCsv[headers.IndexOf("TabColor")];
+
+            if (headers.Contains("ConnectionFrameColor"))
+            {
+                if (Enum.TryParse(connectionCsv[headers.IndexOf("ConnectionFrameColor")], out ConnectionFrameColor value))
+                    connectionRecord.ConnectionFrameColor = value;
+            }
+
             if (headers.Contains("Colors"))
             {
                 if (Enum.TryParse(connectionCsv[headers.IndexOf("Colors")], out RDPColors value))
@@ -494,6 +506,21 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.Inheritance.CacheBitmaps = value;
             }
 
+            if (headers.Contains("InheritColor"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritColor")], out bool value))
+                    connectionRecord.Inheritance.Color = value;
+            }
+            if (headers.Contains("InheritTabColor"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritTabColor")], out bool value))
+                    connectionRecord.Inheritance.TabColor = value;
+            }
+            if (headers.Contains("InheritConnectionFrameColor"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritConnectionFrameColor")], out bool value))
+                    connectionRecord.Inheritance.ConnectionFrameColor = value;
+            }
             if (headers.Contains("InheritColors"))
             {
                 if (bool.TryParse(connectionCsv[headers.IndexOf("InheritColors")], out bool value))

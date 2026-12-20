@@ -16,6 +16,7 @@ namespace mRemoteNG.Tools
         private readonly ConnectionInfo _connectionInfo = connectionInfo;
         private ExternalConnectors.OP.OnePasswordCredential? _onePasswordCredential;
         private bool _onePasswordResolved;
+        private bool _escapeValues = true;
 
         /// <summary>
         /// For connections whose credentials live in 1Password, %USERNAME%, %PASSWORD% and %DOMAIN%
@@ -45,6 +46,24 @@ namespace mRemoteNG.Tools
             List<Replacement> replacements = BuildReplacementList(input);
             string result = PerformReplacements(input, replacements);
             return result;
+        }
+
+        /// <summary>
+        /// Replaces the variables without any shell or backslash escaping, for a value that is
+        /// passed to the process as one argument (ProcessStartInfo.ArgumentList) and never
+        /// goes through a shell.
+        /// </summary>
+        public string ParseArgumentUnescaped(string input)
+        {
+            _escapeValues = false;
+            try
+            {
+                return ParseArguments(input);
+            }
+            finally
+            {
+                _escapeValues = true;
+            }
         }
 
         private List<Replacement> BuildReplacementList(string input)
@@ -143,6 +162,9 @@ namespace mRemoteNG.Tools
                     char trailing = tokenEnd + 2 <= input.Length
                         ? input.Substring(tokenEnd + 1, 1).ToCharArray()[0]
                         : '\0';
+
+                    if (!_escapeValues)
+                        escape = EscapeType.None;
 
                     if (escape == EscapeType.All)
                     {

@@ -75,8 +75,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
         {
             if (_frmMain == null) return;
 
-            // Skip resize entirely when minimized or minimizing
-            if (_frmMain.WindowState == FormWindowState.Minimized) return;
+            // Skip resize entirely when minimized or minimizing, but remember the state
+            // so restoring counts as a state change and re-syncs the session size
+            if (_frmMain.WindowState == FormWindowState.Minimized)
+            {
+                LastWindowState = FormWindowState.Minimized;
+                return;
+            }
 
             Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg,
                 $"Resize() called - WindowState={_frmMain.WindowState}, LastWindowState={LastWindowState}");

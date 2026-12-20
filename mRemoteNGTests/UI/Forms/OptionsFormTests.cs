@@ -11,13 +11,14 @@ namespace mRemoteNGTests.UI.Forms
     public class OptionsFormTests : OptionsFormSetupAndTeardown
     {
         [Test]
-        public void ClickingCloseButtonClosesTheForm()
+        public void ClickingCancelButtonHidesTheForm()
         {
-            bool eventFired = false;
-            _optionsForm.FormClosed += (o, e) => eventFired = true;
+            // The options form is reused, so Cancel hides it instead of closing it (see issue #2907)
+            _optionsForm.Show();
+            Application.DoEvents();
             Button cancelButton = _optionsForm.FindControl<Button>("btnCancel");
             cancelButton.PerformClick();
-            Assert.That(eventFired, Is.True);
+            Assert.That(_optionsForm.Visible, Is.False);
         }
 
         [Test]
@@ -52,7 +53,7 @@ namespace mRemoteNGTests.UI.Forms
                 Assert.That(optionsPage, Is.Not.Null);
 
                 // Find a checkbox in the options page
-                var checkBoxes = optionsPage.Controls.Find("", true).OfType<CheckBox>().ToList();
+                var checkBoxes = AllControls(optionsPage).OfType<CheckBox>().Where(c => c.Enabled).ToList();
                 
                 if (checkBoxes.Count > 0)
                 {
@@ -170,6 +171,16 @@ namespace mRemoteNGTests.UI.Forms
                 _optionsForm.Show();
                 Application.DoEvents();
             });
+        }
+
+        private static System.Collections.Generic.IEnumerable<Control> AllControls(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                yield return child;
+                foreach (Control descendant in AllControls(child))
+                    yield return descendant;
+            }
         }
     }
 }

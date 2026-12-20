@@ -173,19 +173,13 @@ namespace mRemoteNG.Tools
             }
             else
             {
-                // With UseShellExecute = false, use ArgumentList for better security
-                // Parse arguments using CommandLineArguments for proper splitting
-                var cmdLineArgs = new Cmdline.CommandLineArguments { EscapeForShell = false };
-                string parsedArguments = argParser.ParseArguments(Arguments);
-                
-                // Split arguments respecting quotes
-                var argumentParts = SplitCommandLineArguments(parsedArguments);
-                foreach (var arg in argumentParts)
+                // With UseShellExecute = false, use ArgumentList for better security.
+                // Split the template first and fill in each part unescaped: no shell sees these
+                // arguments, so a value such as a password reaches the tool exactly as stored and
+                // stays one argument even when it contains spaces, quotes, ^ or !
+                foreach (string part in SplitCommandLineArguments(Arguments))
                 {
-                    if (!string.IsNullOrWhiteSpace(arg))
-                    {
-                        process.StartInfo.ArgumentList.Add(arg);
-                    }
+                    process.StartInfo.ArgumentList.Add(argParser.ParseArgumentUnescaped(part));
                 }
             }
             

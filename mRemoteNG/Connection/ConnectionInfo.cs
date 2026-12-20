@@ -147,7 +147,9 @@ namespace mRemoteNG.Connection
             string[] excludedProperties = new[]
             {
                 "Parent", "Name", "Hostname", "Port", "Inheritance", "OpenConnections",
-                "IsContainer", "IsDefault", "PositionID", "ConstantID", "TreeNode", "IsQuickConnect", "PleaseConnect"
+                "IsContainer", "IsDefault", "PositionID", "ConstantID", "TreeNode", "IsQuickConnect", "PleaseConnect",
+                // Short-lived token from an imported .rdp file: never written to the connection file or settings
+                "RDGatewayAccessToken"
             };
 
             return GetProperties(excludedProperties);
