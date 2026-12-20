@@ -15,8 +15,9 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <AppDir Condition="'$(AppDir)' == ''">$(MSBuildThisFileDirectory)..\..\mRemoteNG\bin\x64\Release\</AppDir>
     <ResourceDir>$(MSBuildThisFileDirectory)Resources\</ResourceDir>
+    <!-- ICE61 flags AllowSameVersionUpgrades, which nightly builds need (see Package.wxs) -->
     <!-- ICE38/43/57 misreport the all-users Start menu and desktop shortcuts of a per-machine install as per-user data -->
-    <SuppressIces>ICE38;ICE43;ICE57</SuppressIces>
+    <SuppressIces>ICE38;ICE43;ICE57;ICE61</SuppressIces>
     <DefineConstants>AppDir=$(AppDir);ResourceDir=$(ResourceDir)</DefineConstants>
   </PropertyGroup>
 

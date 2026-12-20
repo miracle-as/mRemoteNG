@@ -12,7 +12,8 @@
            UpgradeCode="1555f18c-ebd6-4a93-ab6f-a18081444605"
            Scope="perMachine">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <!-- Nightly builds differ only in the 4th version field, which Windows Installer ignores, so same-version upgrades must be allowed to replace them -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon.ico" SourceFile="$(var.ResourceDir)AppIcon.ico" />
